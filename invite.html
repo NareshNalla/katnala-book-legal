@@ -36,6 +36,7 @@
     input[type=text] { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px;
       border: 1.5px solid var(--maroon); background: rgba(255, 255, 255, .9); color: var(--ink); }
     input[type=text]:focus { outline: 3px solid rgba(255, 179, 0, .45); }
+    input[readonly] { background: rgba(122, 4, 29, .05); border-color: var(--line); font-weight: 600; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chips input { position: absolute; opacity: 0; pointer-events: none; }
     .chips label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
@@ -72,6 +73,8 @@
     <div class="meta" id="evPlace"></div>
     <div class="meta" id="evHost"></div>
   </section>
+
+  <section class="card" id="blocked" hidden><h2 id="blockedTitle"></h2><p class="meta" id="blockedBody"></p></section>
 
   <section class="card" id="doneCard" hidden>
     <div class="done" data-i18n="thanks"></div>
@@ -136,6 +139,11 @@
       brand: "Katnala Book", langBtn: "తెలుగు", loading: "Loading invite…",
       notFoundTitle: "Invite not found",
       notFoundBody: "This link may be old or not shared yet. Ask the host to send it again.",
+      closedTitle: "Invited friends only",
+      closedBody: "Answers are open only to invited friends. Ask the host to send you your own link.",
+      cancelledTitle: "This link was cancelled",
+      cancelledBody: "The host has cancelled this personal link. Ask them for a new one.",
+      hello: "Hi {name}! Are you joining?",
       when: "When", where: "Place", host: "Host",
       formParty: "Are you joining?", formEvent: "Will you attend?",
       name: "Your name", joinParty: "Joining?", joinEvent: "Attending?",
@@ -156,6 +164,11 @@
       brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
       notFoundTitle: "ఆహ్వానం దొరకలేదు",
       notFoundBody: "ఈ లింక్ పాతది కావచ్చు లేదా ఇంకా షేర్ కాలేదు. హోస్ట్‌ని మళ్ళీ పంపమని అడగండి.",
+      closedTitle: "ఆహ్వానించిన వాళ్ళకు మాత్రమే",
+      closedBody: "ఆహ్వానించిన స్నేహితులు మాత్రమే సమాధానం ఇవ్వగలరు. మీ సొంత లింక్ పంపమని హోస్ట్‌ని అడగండి.",
+      cancelledTitle: "ఈ లింక్ రద్దు అయింది",
+      cancelledBody: "హోస్ట్ ఈ సొంత లింక్‌ను రద్దు చేశారు. కొత్తది పంపమని అడగండి.",
+      hello: "నమస్తే {name}! మీరు వస్తున్నారా?",
       when: "ఎప్పుడు", where: "స్థలం", host: "ఆతిథ్యం",
       formParty: "మీరు వస్తున్నారా?", formEvent: "మీరు హాజరవుతారా?",
       name: "మీ పేరు", joinParty: "వస్తున్నారా?", joinEvent: "హాజరవుతారా?",
@@ -175,10 +188,17 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var token = (new URLSearchParams(location.search).get("t") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var params = new URLSearchParams(location.search);
+  var token = (params.get("t") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  // Personal link: ?g=<friend code>. Name is fixed by the host; answer can be changed later.
+  var gkey = (params.get("g") || "").replace(/[^a-z0-9]/g, "");
+  var guestName = "", blockedKind = "";
+  // Local testing only: point at the Firebase emulator (ignored on the real site).
+  var DBQ = "";
+  if (location.hostname === "localhost" && params.get("db")) { DB = params.get("db"); DBQ = "?ns=" + (params.get("ns") || ""); }
   var lang = localStorage.getItem("kb_lang") || ((navigator.language || "").indexOf("te") === 0 ? "te" : "en");
   var meta = null, isParty = false;
-  var savedKey = "kb_answer_" + token;
+  var savedKey = "kb_answer_" + token + (gkey ? "_" + gkey : "");
 
   function t(k) { return T[lang][k] || T.en[k] || k; }
   function arr(v) {
@@ -226,7 +246,12 @@
     $("evWhen").textContent = t("when") + ": " + prettyDate(meta.date || "") + (meta.time ? " · " + meta.time : "");
     $("evPlace").textContent = meta.place ? t("where") + ": " + meta.place : "";
     $("evHost").textContent = meta.host ? t("host") + ": " + meta.host : "";
-    $("formTitle").textContent = isParty ? t("formParty") : t("formEvent");
+    $("formTitle").textContent = guestName ? t("hello").replace("{name}", guestName)
+      : (isParty ? t("formParty") : t("formEvent"));
+    if (blockedKind) {
+      $("blockedTitle").textContent = t(blockedKind + "Title");
+      $("blockedBody").textContent = t(blockedKind + "Body");
+    }
     $("joinQ").textContent = isParty ? t("joinParty") : t("joinEvent");
 
     // Pre-select the visitor's previous answer (kept only in this browser).
@@ -276,11 +301,11 @@
     lang = lang === "te" ? "en" : "te"; localStorage.setItem("kb_lang", lang); render();
   });
   $("joinChips").addEventListener("change", toggleJoinDependent);
-  $("changeBtn").addEventListener("click", function () { showForm(true); $("name").focus(); });
+  $("changeBtn").addEventListener("click", function () { showForm(true); if (!guestName) $("name").focus(); });
 
   $("form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var name = $("name").value.trim().replace(/\s+/g, " ");
+    var name = guestName || $("name").value.trim().replace(/\s+/g, " ");
     $("err").textContent = "";
     if (!name) { $("err").textContent = t("needName"); $("name").focus(); return; }
     var join = picked("join")[0] || "YES";
@@ -303,8 +328,10 @@
     }
     var btn = $("submitBtn");
     btn.disabled = true; btn.textContent = t("sending");
-    fetch(DB + "/publicInvites/" + encodeURIComponent(token) + "/rsvps.json", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    // Personal link: one answer per friend, overwritten on change. Group link: a new row each time.
+    var url = DB + "/publicInvites/" + encodeURIComponent(token) + "/rsvps" + (guestName ? "/" + gkey : "") + ".json" + DBQ;
+    fetch(url, {
+      method: guestName ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       var keep = Object.assign({}, body); delete keep.at;
@@ -319,19 +346,29 @@
 
   render();
   if (!token) { $("loading").hidden = true; $("notFound").hidden = false; return; }
-  fetch(DB + "/publicInvites/" + encodeURIComponent(token) + "/meta.json")
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (m) {
+  var base = DB + "/publicInvites/" + encodeURIComponent(token);
+  function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  Promise.all([getJson(base + "/meta.json" + DBQ), gkey ? getJson(base + "/guests/" + gkey + ".json" + DBQ) : Promise.resolve(null)])
+    .then(function (res) {
+      var m = res[0], guest = res[1];
       $("loading").hidden = true;
       if (!m || !m.title) { $("notFound").hidden = false; return; }
       meta = m; isParty = m.kind === "PARTY";
       $("eventCard").hidden = false;
+      if (gkey && !(guest && guest.name)) blockedKind = "cancelled";
+      else if (!gkey && m.closed === true) blockedKind = "closed";
+      if (blockedKind) { render(); $("blocked").hidden = false; return; }
+      if (guest && guest.name) {
+        guestName = guest.name;
+        $("name").value = guestName;
+        $("name").readOnly = true;
+      }
       var saved = localStorage.getItem(savedKey);
       render();
       if (saved) {
         try {
           var s = JSON.parse(saved);
-          $("name").value = s.name || "";
+          if (!guestName) $("name").value = s.name || "";
           if (s.bringing) $("bringing").value = s.bringing;
         } catch (e) { /* ignore */ }
         showForm(false);
