@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Katnala Book — Invite / ఆహ్వానం</title>
+  <style>
+    :root {
+      --maroon: #7a041d; --saffron: #ffb300; --ink: #1c1b1f; --muted: #6b7280;
+      --mint: #d1fae5; --mint-ink: #059669; --peach: #fff0d6; --line: rgba(122, 4, 29, .14);
+      --glass: rgba(255, 255, 255, .72);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font: 16px/1.45 system-ui, -apple-system, "Noto Sans Telugu", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(60% 40% at 10% 0%, rgba(255, 179, 0, .28), transparent 70%),
+        radial-gradient(50% 40% at 100% 20%, rgba(122, 4, 29, .16), transparent 70%),
+        radial-gradient(60% 50% at 50% 100%, rgba(5, 150, 105, .12), transparent 70%),
+        #fffaf3;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: 16px 16px 48px; }
+    header { display: flex; align-items: center; gap: 8px; padding: 8px 0 12px; }
+    header .brand { font-weight: 700; color: var(--maroon); flex: 1; }
+    .lang { border: 1px solid var(--line); background: var(--glass); color: var(--maroon);
+      border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .card { background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, .8); border-radius: 20px; padding: 16px;
+      box-shadow: 0 8px 28px rgba(122, 4, 29, .08); margin-bottom: 12px; }
+    h1 { font-size: 22px; margin: 0 0 4px; color: var(--ink); }
+    h2 { font-size: 16px; margin: 0 0 10px; color: var(--maroon); }
+    .meta { color: var(--muted); font-size: 14px; }
+    label.q { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+    input[type=text] { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px;
+      border: 1.5px solid var(--maroon); background: rgba(255, 255, 255, .9); color: var(--ink); }
+    input[type=text]:focus { outline: 3px solid rgba(255, 179, 0, .45); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips input { position: absolute; opacity: 0; pointer-events: none; }
+    .chips label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+      background: rgba(255, 255, 255, .85); cursor: pointer; font-size: 15px; }
+    .chips input:checked + label { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+    .chips input:focus-visible + label { outline: 3px solid var(--saffron); }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    button.primary { width: 100%; margin-top: 18px; min-height: 50px; border: 0; border-radius: 14px;
+      background: var(--maroon); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+    button.primary:disabled { opacity: .5; }
+    button.link { background: none; border: 0; color: var(--maroon); font-weight: 600;
+      font-size: 15px; padding: 10px 0; cursor: pointer; }
+    .error { color: #b3261e; font-size: 14px; margin-top: 10px; }
+    .done { background: var(--mint); color: var(--mint-ink); border-radius: 14px; padding: 12px 14px; font-weight: 600; }
+    .party-only[hidden], [hidden] { display: none !important; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+    footer a { color: var(--maroon); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="brand" data-i18n="brand"></span>
+    <button class="lang" id="langBtn" type="button"></button>
+  </header>
+
+  <section class="card" id="loading"><p data-i18n="loading"></p></section>
+  <section class="card" id="notFound" hidden><h2 data-i18n="notFoundTitle"></h2><p class="meta" data-i18n="notFoundBody"></p></section>
+
+  <section class="card" id="eventCard" hidden>
+    <h1 id="evTitle"></h1>
+    <div class="meta" id="evWhen"></div>
+    <div class="meta" id="evPlace"></div>
+    <div class="meta" id="evHost"></div>
+  </section>
+
+  <section class="card" id="doneCard" hidden>
+    <div class="done" data-i18n="thanks"></div>
+    <p class="meta" id="doneSummary"></p>
+    <button class="link" type="button" id="changeBtn" data-i18n="change"></button>
+  </section>
+
+  <form class="card" id="form" hidden novalidate>
+    <h2 id="formTitle"></h2>
+
+    <label class="q" for="name" data-i18n="name"></label>
+    <input type="text" id="name" maxlength="60" autocomplete="name" required />
+
+    <div id="joinBlock">
+      <label class="q" id="joinQ"></label>
+      <div class="chips" role="radiogroup" aria-labelledby="joinQ" id="joinChips"></div>
+    </div>
+
+    <div id="dietBlock">
+      <label class="q" id="dietQ" data-i18n="diet"></label>
+      <div class="chips" role="radiogroup" aria-labelledby="dietQ" id="dietChips"></div>
+    </div>
+
+    <div class="party-only" id="drinksBlock">
+      <label class="q" id="drinksQ" data-i18n="drinks"></label>
+      <div class="chips" role="radiogroup" aria-labelledby="drinksQ" id="drinksChips"></div>
+    </div>
+
+    <div class="party-only" id="bringBlock">
+      <label class="q" for="bringing" data-i18n="bringing"></label>
+      <input type="text" id="bringing" maxlength="60" />
+      <div class="hint" data-i18n="bringingHint"></div>
+    </div>
+
+    <div class="party-only" id="dateVoteBlock">
+      <label class="q" id="dateQ" data-i18n="dateVote"></label>
+      <div class="chips" role="group" aria-labelledby="dateQ" id="dateChips"></div>
+    </div>
+
+    <div class="party-only" id="placeVoteBlock">
+      <label class="q" id="placeQ" data-i18n="placeVote"></label>
+      <div class="chips" role="group" aria-labelledby="placeQ" id="placeChips"></div>
+    </div>
+
+    <div class="error" id="err" role="alert"></div>
+    <button class="primary" type="submit" id="submitBtn" data-i18n="send"></button>
+    <p class="hint" data-i18n="privacy"></p>
+  </form>
+
+  <footer>
+    <span data-i18n="footer"></span> ·
+    <a href="privacy.html" data-i18n="privacyLink"></a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var DB = "https://katnalabook-db-default-rtdb.firebaseio.com";
+  var T = {
+    en: {
+      brand: "Katnala Book", langBtn: "తెలుగు", loading: "Loading invite…",
+      notFoundTitle: "Invite not found",
+      notFoundBody: "This link may be old or not shared yet. Ask the host to send it again.",
+      when: "When", where: "Place", host: "Host",
+      formParty: "Are you joining?", formEvent: "Will you attend?",
+      name: "Your name", joinParty: "Joining?", joinEvent: "Attending?",
+      yes: "Yes", maybe: "Maybe", no: "Can't come",
+      attendYes: "Yes, attending", attendNo: "Can't attend",
+      diet: "Food", veg: "Veg", nonveg: "Non-veg",
+      drinks: "Drinks", none: "No drinks", soft: "Soft drinks", hard: "Hard drinks",
+      bringing: "Bringing anything? (optional)", bringingHint: "e.g. snacks, ice, a dessert",
+      dateVote: "Which dates work for you? (pick all that suit)",
+      placeVote: "Which places work for you? (pick all that suit)",
+      send: "Send my answer", sending: "Sending…",
+      needName: "Please enter your name.", sendFailed: "Could not send. Check your internet and try again.",
+      thanks: "Thanks! The host can see your answer.", change: "Change my answer",
+      privacy: "Only the host sees your answer. No phone number or payment is asked here.",
+      footer: "Made with Katnala Book", privacyLink: "Privacy"
+    },
+    te: {
+      brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
+      notFoundTitle: "ఆహ్వానం దొరకలేదు",
+      notFoundBody: "ఈ లింక్ పాతది కావచ్చు లేదా ఇంకా షేర్ కాలేదు. హోస్ట్‌ని మళ్ళీ పంపమని అడగండి.",
+      when: "ఎప్పుడు", where: "స్థలం", host: "ఆతిథ్యం",
+      formParty: "మీరు వస్తున్నారా?", formEvent: "మీరు హాజరవుతారా?",
+      name: "మీ పేరు", joinParty: "వస్తున్నారా?", joinEvent: "హాజరవుతారా?",
+      yes: "వస్తాను", maybe: "చూద్దాం", no: "రాలేను",
+      attendYes: "అవును, వస్తాను", attendNo: "రాలేను",
+      diet: "భోజనం", veg: "శాకాహారం", nonveg: "మాంసాహారం",
+      drinks: "డ్రింక్స్", none: "వద్దు", soft: "సాఫ్ట్ డ్రింక్స్", hard: "హార్డ్ డ్రింక్స్",
+      bringing: "ఏమైనా తెస్తారా? (ఐచ్ఛికం)", bringingHint: "ఉదా: స్నాక్స్, ఐస్, స్వీట్",
+      dateVote: "ఏ తేదీలు మీకు వీలు? (వీలైనవన్నీ ఎంచుకోండి)",
+      placeVote: "ఏ స్థలాలు మీకు వీలు? (వీలైనవన్నీ ఎంచుకోండి)",
+      send: "నా సమాధానం పంపు", sending: "పంపుతోంది…",
+      needName: "దయచేసి మీ పేరు రాయండి.", sendFailed: "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
+      thanks: "ధన్యవాదాలు! మీ సమాధానం హోస్ట్‌కి కనిపిస్తుంది.", change: "నా సమాధానం మార్చు",
+      privacy: "మీ సమాధానం హోస్ట్‌కి మాత్రమే కనిపిస్తుంది. ఇక్కడ ఫోన్ నంబర్ లేదా డబ్బు అడగబడదు.",
+      footer: "కట్నాల బుక్‌తో తయారైంది", privacyLink: "గోప్యత"
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var token = (new URLSearchParams(location.search).get("t") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var lang = localStorage.getItem("kb_lang") || ((navigator.language || "").indexOf("te") === 0 ? "te" : "en");
+  var meta = null, isParty = false;
+  var savedKey = "kb_answer_" + token;
+
+  function t(k) { return T[lang][k] || T.en[k] || k; }
+  function arr(v) {
+    if (Array.isArray(v)) return v.filter(function (x) { return typeof x === "string" && x.trim(); });
+    if (v && typeof v === "object") return Object.keys(v).map(function (k) { return v[k]; }).filter(function (x) { return typeof x === "string"; });
+    return [];
+  }
+  function prettyDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return s;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    try {
+      return d.toLocaleDateString(lang === "te" ? "te-IN" : "en-IN",
+        { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    } catch (e) { return s; }
+  }
+
+  function chips(containerId, name, options, type, checked) {
+    var box = $(containerId);
+    var prev = {};
+    Array.prototype.forEach.call(box.querySelectorAll("input:checked"), function (i) { prev[i.value] = true; });
+    box.textContent = "";
+    options.forEach(function (o, idx) {
+      var id = name + "_" + idx;
+      var input = document.createElement("input");
+      input.type = type; input.name = name; input.id = id; input.value = o.value;
+      input.checked = (o.value in prev) || (Object.keys(prev).length === 0 && checked && checked.indexOf(o.value) >= 0);
+      var label = document.createElement("label");
+      label.htmlFor = id; label.textContent = o.label;
+      box.appendChild(input); box.appendChild(label);
+    });
+  }
+  function picked(name) {
+    return Array.prototype.map.call(document.querySelectorAll("input[name=" + name + "]:checked"), function (i) { return i.value; });
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    $("langBtn").textContent = t("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "te" ? "Switch to English" : "తెలుగులోకి మార్చండి");
+    if (!meta) return;
+
+    $("evTitle").textContent = meta.title || "";
+    $("evWhen").textContent = t("when") + ": " + prettyDate(meta.date || "") + (meta.time ? " · " + meta.time : "");
+    $("evPlace").textContent = meta.place ? t("where") + ": " + meta.place : "";
+    $("evHost").textContent = meta.host ? t("host") + ": " + meta.host : "";
+    $("formTitle").textContent = isParty ? t("formParty") : t("formEvent");
+    $("joinQ").textContent = isParty ? t("joinParty") : t("joinEvent");
+
+    // Pre-select the visitor's previous answer (kept only in this browser).
+    var s = savedAnswer() || {};
+    var prevJoin = s.joinStatus || (s.attending === false ? "NO" : "YES");
+    chips("joinChips", "join", isParty
+      ? [{ value: "YES", label: t("yes") }, { value: "MAYBE", label: t("maybe") }, { value: "NO", label: t("no") }]
+      : [{ value: "YES", label: t("attendYes") }, { value: "NO", label: t("attendNo") }], "radio", [prevJoin]);
+    chips("dietChips", "diet", [{ value: "VEG", label: t("veg") }, { value: "NONVEG", label: t("nonveg") }], "radio", [s.mealType]);
+    chips("drinksChips", "drinks", [{ value: "NONE", label: t("none") }, { value: "SOFT", label: t("soft") }, { value: "HARD", label: t("hard") }], "radio", [s.drinks || "NONE"]);
+
+    var dates = arr(meta.pollDates), places = arr(meta.pollPlaces);
+    chips("dateChips", "dateVote", dates.map(function (d) { return { value: d, label: prettyDate(d) }; }), "checkbox", s.dateVotes || []);
+    chips("placeChips", "placeVote", places.map(function (p) { return { value: p, label: p }; }), "checkbox", s.placeVotes || []);
+    Array.prototype.forEach.call(document.querySelectorAll(".party-only"), function (el) { el.hidden = !isParty; });
+    $("dateVoteBlock").hidden = !isParty || dates.length === 0;
+    $("placeVoteBlock").hidden = !isParty || places.length === 0;
+    toggleJoinDependent();
+    renderDone();
+  }
+
+  function toggleJoinDependent() {
+    var no = picked("join")[0] === "NO";
+    $("dietBlock").hidden = no;
+    if (isParty) { $("drinksBlock").hidden = no; $("bringBlock").hidden = no; }
+  }
+
+  function savedAnswer() {
+    try { return JSON.parse(localStorage.getItem(savedKey) || "null"); } catch (e) { return null; }
+  }
+
+  function renderDone() {
+    var saved = savedAnswer();
+    if (!saved) { $("doneCard").hidden = true; return; }
+    var join = saved.joinStatus || (saved.attending ? "YES" : "NO");
+    var bits = [saved.name, isParty ? t(join === "YES" ? "yes" : join === "MAYBE" ? "maybe" : "no") : t(saved.attending ? "attendYes" : "attendNo")];
+    if (join !== "NO") {
+      if (saved.mealType === "VEG") bits.push(t("veg")); else if (saved.mealType === "NONVEG") bits.push(t("nonveg"));
+      if (isParty && saved.drinks) bits.push(t(saved.drinks.toLowerCase()));
+    }
+    $("doneSummary").textContent = bits.join(" · ");
+  }
+
+  function showForm(show) { $("form").hidden = !show; $("doneCard").hidden = show; }
+
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "te" ? "en" : "te"; localStorage.setItem("kb_lang", lang); render();
+  });
+  $("joinChips").addEventListener("change", toggleJoinDependent);
+  $("changeBtn").addEventListener("click", function () { showForm(true); $("name").focus(); });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("name").value.trim().replace(/\s+/g, " ");
+    $("err").textContent = "";
+    if (!name) { $("err").textContent = t("needName"); $("name").focus(); return; }
+    var join = picked("join")[0] || "YES";
+    var diet = picked("diet")[0] || "";
+    var body = {
+      name: name.slice(0, 60),
+      attending: join !== "NO",
+      mealType: join === "NO" ? "UNKNOWN" : (diet || "UNKNOWN"),
+      at: { ".sv": "timestamp" }
+    };
+    if (isParty) {
+      body.joinStatus = join;
+      if (diet) body.diet = diet;
+      body.drinks = join === "NO" ? "NONE" : (picked("drinks")[0] || "NONE");
+      var bringing = $("bringing").value.trim();
+      if (bringing && join !== "NO") body.bringing = bringing.slice(0, 60);
+      var dv = picked("dateVote"), pv = picked("placeVote");
+      if (dv.length) body.dateVotes = dv;
+      if (pv.length) body.placeVotes = pv;
+    }
+    var btn = $("submitBtn");
+    btn.disabled = true; btn.textContent = t("sending");
+    fetch(DB + "/publicInvites/" + encodeURIComponent(token) + "/rsvps.json", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var keep = Object.assign({}, body); delete keep.at;
+      localStorage.setItem(savedKey, JSON.stringify(keep));
+      renderDone(); showForm(false);
+    }).catch(function () {
+      $("err").textContent = t("sendFailed");
+    }).then(function () {
+      btn.disabled = false; btn.textContent = t("send");
+    });
+  });
+
+  render();
+  if (!token) { $("loading").hidden = true; $("notFound").hidden = false; return; }
+  fetch(DB + "/publicInvites/" + encodeURIComponent(token) + "/meta.json")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (m) {
+      $("loading").hidden = true;
+      if (!m || !m.title) { $("notFound").hidden = false; return; }
+      meta = m; isParty = m.kind === "PARTY";
+      $("eventCard").hidden = false;
+      var saved = localStorage.getItem(savedKey);
+      render();
+      if (saved) {
+        try {
+          var s = JSON.parse(saved);
+          $("name").value = s.name || "";
+          if (s.bringing) $("bringing").value = s.bringing;
+        } catch (e) { /* ignore */ }
+        showForm(false);
+      } else {
+        showForm(true);
+      }
+    })
+    .catch(function () { $("loading").hidden = true; $("notFound").hidden = false; });
+})();
+</script>
+</body>
+</html>
