@@ -53,6 +53,19 @@
     .error { color: #b3261e; font-size: 14px; margin-top: 10px; }
     .done { background: var(--mint); color: var(--mint-ink); border-radius: 14px; padding: 12px 14px; font-weight: 600; }
     .party-only[hidden], [hidden] { display: none !important; }
+    .names { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+    .names span { padding: 4px 12px; border-radius: 999px; background: var(--mint); color: var(--mint-ink); font-size: 14px; font-weight: 600; }
+    ul.bring { margin: 4px 0 0; padding-left: 20px; }
+    ul.bring li { margin: 2px 0; }
+    .big { font-size: 30px; font-weight: 800; color: var(--ink); margin: 2px 0 4px; }
+    .pay { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 10px 0; }
+    .pay .who { flex: 1; font-weight: 600; }
+    .pay .amt { color: var(--maroon); font-weight: 800; }
+    a.btn, button.btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+      padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; }
+    a.btn { background: var(--maroon); color: #fff; }
+    button.btn2 { background: transparent; color: var(--maroon); border: 1.5px solid var(--line); }
+    .settled { background: var(--mint); color: var(--mint-ink); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
     footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
     footer a { color: var(--maroon); }
   </style>
@@ -80,6 +93,26 @@
     <div class="done" data-i18n="thanks"></div>
     <p class="meta" id="doneSummary"></p>
     <button class="link" type="button" id="changeBtn" data-i18n="change"></button>
+  </section>
+
+  <section class="card" id="shareCard" hidden>
+    <h2 data-i18n="shareTitle"></h2>
+    <div class="big" id="shareAmt"></div>
+    <p class="meta" id="sharePaid"></p>
+    <div id="payList"></div>
+    <p class="meta" id="getBack"></p>
+    <p class="hint" data-i18n="payHint"></p>
+  </section>
+
+  <section class="card" id="planCard" hidden>
+    <h2 data-i18n="planTitle"></h2>
+    <div class="meta" id="goingLabel"></div>
+    <div class="names" id="goingNames"></div>
+    <div id="bringWrap">
+      <div class="meta" data-i18n="bringTitle"></div>
+      <ul class="bring" id="bringList"></ul>
+    </div>
+    <p class="hint" id="planUpdated"></p>
   </section>
 
   <form class="card" id="form" hidden novalidate>
@@ -156,9 +189,16 @@
       placeVote: "Which places work for you? (pick all that suit)",
       send: "Send my answer", sending: "Sending…",
       needName: "Please enter your name.", sendFailed: "Could not send. Check your internet and try again.",
-      thanks: "Thanks! The host can see your answer.", change: "Change my answer",
-      privacy: "Only the host sees your answer. No phone number or payment is asked here.",
-      footer: "Made with Katnala Book", privacyLink: "Privacy"
+      thanks: "Thanks! Your answer reached the host.", change: "Change my answer",
+      privacy: "The host sees your answer. For parties, others with this link also see your name if you're coming and what you'll bring. No phone number or payment is asked here.",
+      footer: "Made with Katnala Book", privacyLink: "Privacy",
+      planTitle: "Party plan", going: "Coming ({n})", maybeMore: "{n} still deciding",
+      bringTitle: "Who brings what", planUpdated: "Updated by the host: {t}", nobodyYet: "No one has said yes yet.",
+      shareTitle: "Your share", paidAlready: "You already spent {a} for the party.",
+      payTo: "To {name}", payUpi: "Pay", copyUpi: "Copy UPI ID", copied: "Copied",
+      noUpi: "Ask {name} for their UPI ID.",
+      getBack: "You get back {a} from others.", settled: "All settled — you don't need to pay anyone.",
+      payHint: "Pay opens your own UPI app. Katnala Book never handles money."
     },
     te: {
       brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
@@ -181,9 +221,16 @@
       placeVote: "ఏ స్థలాలు మీకు వీలు? (వీలైనవన్నీ ఎంచుకోండి)",
       send: "నా సమాధానం పంపు", sending: "పంపుతోంది…",
       needName: "దయచేసి మీ పేరు రాయండి.", sendFailed: "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
-      thanks: "ధన్యవాదాలు! మీ సమాధానం హోస్ట్‌కి కనిపిస్తుంది.", change: "నా సమాధానం మార్చు",
-      privacy: "మీ సమాధానం హోస్ట్‌కి మాత్రమే కనిపిస్తుంది. ఇక్కడ ఫోన్ నంబర్ లేదా డబ్బు అడగబడదు.",
-      footer: "కట్నాల బుక్‌తో తయారైంది", privacyLink: "గోప్యత"
+      thanks: "ధన్యవాదాలు! మీ సమాధానం హోస్ట్‌కి చేరింది.", change: "నా సమాధానం మార్చు",
+      privacy: "మీ సమాధానం హోస్ట్‌కి కనిపిస్తుంది. పార్టీల్లో ఈ లింక్ ఉన్న మిగతావాళ్ళకు మీరు వస్తుంటే మీ పేరు, మీరు తెచ్చేది కనిపిస్తాయి. ఇక్కడ ఫోన్ నంబర్ లేదా డబ్బు అడగబడదు.",
+      footer: "కట్నాల బుక్‌తో తయారైంది", privacyLink: "గోప్యత",
+      planTitle: "పార్టీ ప్లాన్", going: "వస్తున్నవాళ్ళు ({n})", maybeMore: "{n} మంది ఇంకా చెప్పలేదు",
+      bringTitle: "ఎవరు ఏం తెస్తున్నారు", planUpdated: "హోస్ట్ అప్‌డేట్ చేసింది: {t}", nobodyYet: "ఇంకా ఎవరూ వస్తామని చెప్పలేదు.",
+      shareTitle: "మీ వాటా", paidAlready: "పార్టీ కోసం మీరు ఇప్పటికే {a} ఖర్చు చేశారు.",
+      payTo: "{name}కి", payUpi: "ఇవ్వండి", copyUpi: "UPI ID కాపీ", copied: "కాపీ అయింది",
+      noUpi: "{name}ని UPI ID అడగండి.",
+      getBack: "మిగతావాళ్ళ నుండి మీకు {a} రావాలి.", settled: "అంతా సరిపోయింది — మీరు ఎవరికీ ఇవ్వనక్కర్లేదు.",
+      payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. కట్నాల బుక్ డబ్బు తీసుకోదు."
     }
   };
 
@@ -197,7 +244,7 @@
   var DBQ = "";
   if (location.hostname === "localhost" && params.get("db")) { DB = params.get("db"); DBQ = "?ns=" + (params.get("ns") || ""); }
   var lang = localStorage.getItem("kb_lang") || ((navigator.language || "").indexOf("te") === 0 ? "te" : "en");
-  var meta = null, isParty = false;
+  var meta = null, isParty = false, plan = null, guest = null;
   var savedKey = "kb_answer_" + token + (gkey ? "_" + gkey : "");
 
   function t(k) { return T[lang][k] || T.en[k] || k; }
@@ -271,6 +318,69 @@
     $("placeVoteBlock").hidden = !isParty || places.length === 0;
     toggleJoinDependent();
     renderDone();
+    renderPlan();
+  }
+
+  function rupees(n) {
+    try { return "₹" + Number(n).toLocaleString("en-IN"); } catch (e) { return "₹" + n; }
+  }
+
+  // Participant view: shown once the friend has answered (the form is closed).
+  function renderPlan() {
+    var answered = !!savedAnswer() && $("form").hidden && !blockedKind;
+    var going = plan ? arr(plan.going) : [];
+    var bring = plan ? arr(plan.bring) : [];
+    $("planCard").hidden = !(answered && isParty && plan);
+    if (!$("planCard").hidden) {
+      $("goingLabel").textContent = going.length ? t("going").replace("{n}", going.length) : t("nobodyYet");
+      var box = $("goingNames"); box.textContent = "";
+      going.forEach(function (n) { var s = document.createElement("span"); s.textContent = n; box.appendChild(s); });
+      if (plan.maybe > 0) { var m = document.createElement("div"); m.className = "hint"; m.textContent = t("maybeMore").replace("{n}", plan.maybe); box.appendChild(m); }
+      $("bringWrap").hidden = bring.length === 0;
+      var ul = $("bringList"); ul.textContent = "";
+      bring.forEach(function (b) { var li = document.createElement("li"); li.textContent = b; ul.appendChild(li); });
+      var when = "";
+      try { when = new Date(plan.updatedAt).toLocaleString(lang === "te" ? "te-IN" : "en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { /* ignore */ }
+      $("planUpdated").textContent = when ? t("planUpdated").replace("{t}", when) : "";
+    }
+
+    var hasShare = guest && typeof guest.share === "number";
+    $("shareCard").hidden = !(answered && isParty && hasShare);
+    if ($("shareCard").hidden) return;
+    $("shareAmt").textContent = rupees(guest.share);
+    $("sharePaid").textContent = guest.paid > 0 ? t("paidAlready").replace("{a}", rupees(guest.paid)) : "";
+    var list = $("payList"); list.textContent = "";
+    var pays = Array.isArray(guest.pay) ? guest.pay : (guest.pay ? Object.keys(guest.pay).map(function (k) { return guest.pay[k]; }) : []);
+    pays.forEach(function (p) {
+      if (!p || !p.to || !(p.amount > 0)) return;
+      var row = document.createElement("div"); row.className = "pay";
+      var who = document.createElement("div"); who.className = "who";
+      who.textContent = t("payTo").replace("{name}", p.to) + " · ";
+      var amt = document.createElement("span"); amt.className = "amt"; amt.textContent = rupees(p.amount);
+      who.appendChild(amt);
+      row.appendChild(who);
+      var upi = typeof p.upi === "string" && /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$/.test(p.upi) ? p.upi : "";
+      if (upi) {
+        var a = document.createElement("a"); a.className = "btn";
+        a.href = "upi://pay?pa=" + encodeURIComponent(upi) + "&pn=" + encodeURIComponent(p.to) +
+          "&am=" + Math.round(p.amount) + ".00&cu=INR&tn=" + encodeURIComponent((meta && meta.title) || "");
+        a.textContent = t("payUpi");
+        a.setAttribute("aria-label", t("payUpi") + " " + t("payTo").replace("{name}", p.to) + " " + rupees(p.amount));
+        var c = document.createElement("button"); c.type = "button"; c.className = "btn2"; c.textContent = t("copyUpi");
+        c.addEventListener("click", function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(upi).then(function () { c.textContent = t("copied"); });
+        });
+        row.appendChild(c); row.appendChild(a);
+      } else {
+        var h = document.createElement("div"); h.className = "hint"; h.textContent = t("noUpi").replace("{name}", p.to);
+        who.appendChild(document.createElement("br")); who.appendChild(h);
+      }
+      list.appendChild(row);
+    });
+    $("getBack").textContent = guest.getBack > 0 ? t("getBack").replace("{a}", rupees(guest.getBack)) : "";
+    if (!list.children.length && !(guest.getBack > 0)) {
+      var ok = document.createElement("div"); ok.className = "settled"; ok.textContent = t("settled"); list.appendChild(ok);
+    }
   }
 
   function toggleJoinDependent() {
@@ -295,7 +405,7 @@
     $("doneSummary").textContent = bits.join(" · ");
   }
 
-  function showForm(show) { $("form").hidden = !show; $("doneCard").hidden = show; }
+  function showForm(show) { $("form").hidden = !show; $("doneCard").hidden = show; renderPlan(); }
 
   $("langBtn").addEventListener("click", function () {
     lang = lang === "te" ? "en" : "te"; localStorage.setItem("kb_lang", lang); render();
@@ -348,9 +458,16 @@
   if (!token) { $("loading").hidden = true; $("notFound").hidden = false; return; }
   var base = DB + "/publicInvites/" + encodeURIComponent(token);
   function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
-  Promise.all([getJson(base + "/meta.json" + DBQ), gkey ? getJson(base + "/guests/" + gkey + ".json" + DBQ) : Promise.resolve(null)])
+  Promise.all([
+    getJson(base + "/meta.json" + DBQ),
+    gkey ? getJson(base + "/guests/" + gkey + ".json" + DBQ) : Promise.resolve(null),
+    // The plan is optional: missing (or older rules) must not break the answer form.
+    getJson(base + "/plan.json" + DBQ).catch(function () { return null; })
+  ])
     .then(function (res) {
-      var m = res[0], guest = res[1];
+      var m = res[0];
+      guest = res[1];
+      plan = res[2] && typeof res[2] === "object" ? res[2] : null;
       $("loading").hidden = true;
       if (!m || !m.title) { $("notFound").hidden = false; return; }
       meta = m; isParty = m.kind === "PARTY";
