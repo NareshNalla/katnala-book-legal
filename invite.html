@@ -136,6 +136,12 @@
       <div class="chips" role="radiogroup" aria-labelledby="drinksQ" id="drinksChips"></div>
     </div>
 
+    <div class="party-only" id="wishBlock">
+      <label class="q" for="wishes" data-i18n="wishes"></label>
+      <input type="text" id="wishes" maxlength="60" />
+      <div class="hint" data-i18n="wishesHint"></div>
+    </div>
+
     <div class="party-only" id="bringBlock">
       <label class="q" for="bringing" data-i18n="bringing"></label>
       <input type="text" id="bringing" maxlength="60" />
@@ -184,6 +190,7 @@
       attendYes: "Yes, attending", attendNo: "Can't attend",
       diet: "Food", veg: "Veg", nonveg: "Non-veg",
       drinks: "Drinks", none: "No drinks", soft: "Soft drinks", hard: "Hard drinks",
+      wishes: "Favourite food & drinks (optional)", wishesHint: "e.g. chicken biryani, beer",
       bringing: "Bringing anything? (optional)", bringingHint: "e.g. snacks, ice, a dessert",
       dateVote: "Which dates work for you? (pick all that suit)",
       placeVote: "Which places work for you? (pick all that suit)",
@@ -217,6 +224,7 @@
       attendYes: "అవును, వస్తాను", attendNo: "రాలేను",
       diet: "భోజనం", veg: "శాకాహారం", nonveg: "మాంసాహారం",
       drinks: "డ్రింక్స్", none: "వద్దు", soft: "సాఫ్ట్ డ్రింక్స్", hard: "హార్డ్ డ్రింక్స్",
+      wishes: "ఇష్టమైన భోజనం / డ్రింక్స్ (ఐచ్ఛికం)", wishesHint: "ఉదా: చికెన్ బిర్యానీ, బీర్",
       bringing: "ఏమైనా తెస్తారా? (ఐచ్ఛికం)", bringingHint: "ఉదా: స్నాక్స్, ఐస్, స్వీట్",
       dateVote: "ఏ తేదీలు మీకు వీలు? (వీలైనవన్నీ ఎంచుకోండి)",
       placeVote: "ఏ స్థలాలు మీకు వీలు? (వీలైనవన్నీ ఎంచుకోండి)",
@@ -406,7 +414,7 @@
   function toggleJoinDependent() {
     var no = picked("join")[0] === "NO";
     $("dietBlock").hidden = no;
-    if (isParty) { $("drinksBlock").hidden = no; $("bringBlock").hidden = no; }
+    if (isParty) { $("drinksBlock").hidden = no; $("bringBlock").hidden = no; $("wishBlock").hidden = no; }
   }
 
   function savedAnswer() {
@@ -452,6 +460,8 @@
       body.drinks = join === "NO" ? "NONE" : (picked("drinks")[0] || "NONE");
       var bringing = $("bringing").value.trim();
       if (bringing && join !== "NO") body.bringing = bringing.slice(0, 60);
+      var wishes = $("wishes").value.trim();
+      if (wishes && join !== "NO") body.wishes = wishes.slice(0, 60);
       var dv = picked("dateVote"), pv = picked("placeVote");
       if (dv.length) body.dateVotes = dv;
       if (pv.length) body.placeVotes = pv;
@@ -507,6 +517,7 @@
           var s = JSON.parse(saved);
           if (!guestName) $("name").value = s.name || "";
           if (s.bringing) $("bringing").value = s.bringing;
+          if (s.wishes) $("wishes").value = s.wishes;
         } catch (e) { /* ignore */ }
         showForm(false);
       } else {
