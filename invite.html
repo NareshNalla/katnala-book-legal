@@ -65,6 +65,9 @@
       padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; }
     a.btn { background: var(--maroon); color: #fff; }
     button.btn2 { background: transparent; color: var(--maroon); border: 1.5px solid var(--line); }
+    .placebtns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    a.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px;
+      border: 1.5px solid var(--line); color: var(--maroon); font-weight: 700; font-size: 14px; text-decoration: none; }
     .settled { background: var(--mint); color: var(--mint-ink); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
     footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
     footer a { color: var(--maroon); }
@@ -85,6 +88,10 @@
     <div class="meta" id="evWhen"></div>
     <div class="meta" id="evPlace"></div>
     <div class="meta" id="evHost"></div>
+    <div class="placebtns" id="evPlaceBtns" hidden>
+      <a class="btn" id="navBtn" target="_blank" rel="noopener"></a>
+      <a class="btn2 linkbtn" id="siteBtn" target="_blank" rel="noopener" hidden></a>
+    </div>
   </section>
 
   <section class="card" id="blocked" hidden><h2 id="blockedTitle"></h2><p class="meta" id="blockedBody"></p></section>
@@ -199,6 +206,7 @@
       thanks: "Thanks! Your answer reached the host.", change: "Change my answer",
       privacy: "The host sees your answer. For parties, others with this link also see your name if you're coming and what you'll bring. No phone number or payment is asked here.",
       footer: "Made with Katnala Book", privacyLink: "Privacy",
+      navigate: "📍 Navigate", openLink: "Open link",
       planTitle: "Party plan", going: "Coming ({n})", maybeMore: "{n} still deciding",
       bringTitle: "Who brings what", planUpdated: "Updated by the host: {t}", nobodyYet: "No one has said yes yet.",
       shareTitle: "Your share", paidAlready: "You already spent {a} for the party.",
@@ -233,6 +241,7 @@
       thanks: "ధన్యవాదాలు! మీ సమాధానం హోస్ట్‌కి చేరింది.", change: "నా సమాధానం మార్చు",
       privacy: "మీ సమాధానం హోస్ట్‌కి కనిపిస్తుంది. పార్టీల్లో ఈ లింక్ ఉన్న మిగతావాళ్ళకు మీరు వస్తుంటే మీ పేరు, మీరు తెచ్చేది కనిపిస్తాయి. ఇక్కడ ఫోన్ నంబర్ లేదా డబ్బు అడగబడదు.",
       footer: "కట్నాల బుక్‌తో తయారైంది", privacyLink: "గోప్యత",
+      navigate: "📍 దారి చూపించు", openLink: "లింక్ తెరువు",
       planTitle: "పార్టీ ప్లాన్", going: "వస్తున్నవాళ్ళు ({n})", maybeMore: "{n} మంది ఇంకా చెప్పలేదు",
       bringTitle: "ఎవరు ఏం తెస్తున్నారు", planUpdated: "హోస్ట్ అప్‌డేట్ చేసింది: {t}", nobodyYet: "ఇంకా ఎవరూ వస్తామని చెప్పలేదు.",
       shareTitle: "మీ వాటా", paidAlready: "పార్టీ కోసం మీరు ఇప్పటికే {a} ఖర్చు చేశారు.",
@@ -303,6 +312,7 @@
     $("evWhen").textContent = t("when") + ": " + prettyDate(meta.date || "") + (meta.time ? " · " + meta.time : "");
     $("evPlace").textContent = meta.place ? t("where") + ": " + meta.place : "";
     $("evHost").textContent = meta.host ? t("host") + ": " + meta.host : "";
+    renderPlaceButtons();
     $("formTitle").textContent = guestName ? t("hello").replace("{name}", guestName)
       : (isParty ? t("formParty") : t("formEvent"));
     if (blockedKind) {
@@ -329,6 +339,33 @@
     toggleJoinDependent();
     renderDone();
     renderPlan();
+  }
+
+  // Same rules as the app's PlaceLinks: a Google Maps link is the exact pin; otherwise directions
+  // to the place name. Other links (restaurant / hall page) become "Open link".
+  function cleanLink(u) {
+    var m = /https?:\/\/\S+/.exec(u || "");
+    if (!m) return "";
+    try { var x = new URL(m[0]); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch (e) { return ""; }
+  }
+  function isMaps(u) {
+    try {
+      var x = new URL(u), h = x.hostname.toLowerCase();
+      return h === "maps.app.goo.gl" || h.indexOf("maps.google.") === 0 ||
+        (h === "goo.gl" && x.pathname.indexOf("/maps") === 0) ||
+        (/(^|\.)google\.[a-z.]+$/.test(h) && x.pathname.indexOf("/maps") === 0);
+    } catch (e) { return false; }
+  }
+  function renderPlaceButtons() {
+    var link = cleanLink(meta && meta.placeUrl), place = (meta && meta.place || "").trim();
+    var nav = link && isMaps(link) ? link
+      : (place ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place) : "");
+    $("evPlaceBtns").hidden = !nav && !link;
+    $("navBtn").hidden = !nav;
+    if (nav) { $("navBtn").href = nav; $("navBtn").textContent = t("navigate"); }
+    var site = link && !isMaps(link) ? link : "";
+    $("siteBtn").hidden = !site;
+    if (site) { $("siteBtn").href = site; $("siteBtn").textContent = t("openLink"); }
   }
 
   function rupees(n) {
