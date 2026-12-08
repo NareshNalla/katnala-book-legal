@@ -69,6 +69,13 @@
     a.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px;
       border: 1.5px solid var(--line); color: var(--maroon); font-weight: 700; font-size: 14px; text-decoration: none; }
     .settled { background: var(--mint); color: var(--mint-ink); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+    .note { background: var(--peach); color: var(--maroon); border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+    table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.board th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 0; }
+    table.board td { border-top: 1px solid var(--line); padding: 8px 0; }
+    table.board td.n, table.board th.n { text-align: right; }
+    .spend { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+    .spend .what { flex: 1; }
     footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
     footer a { color: var(--maroon); }
   </style>
@@ -110,6 +117,32 @@
     <p class="meta" id="getBack"></p>
     <p class="hint" data-i18n="payHint"></p>
   </section>
+
+  <section class="card" id="roleCard" hidden><div class="note" id="roleNote" role="status"></div></section>
+
+  <section class="card" id="boardCard" hidden>
+    <h2 data-i18n="boardTitle"></h2>
+    <table class="board">
+      <thead><tr><th data-i18n="boardName"></th><th class="n" data-i18n="boardShare"></th><th class="n" data-i18n="boardPaid"></th></tr></thead>
+      <tbody id="boardRows"></tbody>
+    </table>
+    <p class="hint" data-i18n="boardHint"></p>
+  </section>
+
+  <form class="card" id="spendForm" hidden novalidate>
+    <h2 data-i18n="spendTitle"></h2>
+    <p class="meta" data-i18n="spendIntro"></p>
+    <label class="q" for="spendAmt" data-i18n="spendAmount"></label>
+    <input type="text" id="spendAmt" inputmode="numeric" maxlength="7" autocomplete="off" />
+    <label class="q" id="spendCatQ" data-i18n="spendFor"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="spendCatQ" id="spendCats"></div>
+    <label class="q" for="spendNote" data-i18n="spendNote"></label>
+    <input type="text" id="spendNote" maxlength="60" autocomplete="off" />
+    <div class="error" id="spendErr" role="alert"></div>
+    <div class="settled" id="spendOk" role="status" hidden></div>
+    <button class="primary" type="submit" id="spendBtn" data-i18n="spendSend"></button>
+    <div id="mySpends"></div>
+  </form>
 
   <section class="card" id="planCard" hidden>
     <h2 data-i18n="planTitle"></h2>
@@ -214,7 +247,22 @@
       noUpi: "Ask {name} for their UPI ID.",
       getBack: "You get back {a} from others.", settled: "All settled — you don't need to pay anyone.",
       payHint: "Pay opens your own UPI app. Katnala Book never handles money.",
-      noUpiApp: "No UPI app opened? Tap Copy UPI ID and pay {name} from any UPI app."
+      noUpiApp: "No UPI app opened? Tap Copy UPI ID and pay {name} from any UPI app.",
+      roleCohost: "You're a co-host — you can see everyone's share below.",
+      roleGuest: "You're a guest — you don't need to pay anything.",
+      treating: "{host} is treating — you don't need to pay anything.",
+      treatingNoName: "The host is treating — you don't need to pay anything.",
+      potluck: "Potluck — everyone brings something.",
+      bringingPotluck: "What will you bring?",
+      boardTitle: "Everyone's share", boardName: "Name", boardShare: "Share", boardPaid: "Spent",
+      boardHint: "Only you (co-host) and the host see this list.",
+      spendTitle: "Add what I spent",
+      spendIntro: "Bought something for the party? Add it here. It counts in the bill after the host accepts it.",
+      spendAmount: "Amount (₹)", spendFor: "For", spendNote: "What was it? (optional)",
+      catCommon: "Shared (venue, ice, plates)", catVeg: "Veg food", catNonveg: "Non-veg food",
+      catSoft: "Soft drinks", catHard: "Hard drinks",
+      spendSend: "Send to host", spendNeedAmt: "Enter an amount from ₹1.",
+      spendSent: "Sent. The host will check it.", mySpends: "Waiting for the host", remove: "Remove"
     },
     te: {
       brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
@@ -249,7 +297,22 @@
       noUpi: "{name}ని UPI ID అడగండి.",
       getBack: "మిగతావాళ్ళ నుండి మీకు {a} రావాలి.", settled: "అంతా సరిపోయింది — మీరు ఎవరికీ ఇవ్వనక్కర్లేదు.",
       payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. కట్నాల బుక్ డబ్బు తీసుకోదు.",
-      noUpiApp: "UPI యాప్ తెరుచుకోలేదా? UPI ID కాపీ నొక్కి, ఏ UPI యాప్ నుండైనా {name}కి ఇవ్వండి."
+      noUpiApp: "UPI యాప్ తెరుచుకోలేదా? UPI ID కాపీ నొక్కి, ఏ UPI యాప్ నుండైనా {name}కి ఇవ్వండి.",
+      roleCohost: "మీరు సహ నిర్వాహకులు — అందరి వాటా కింద కనిపిస్తుంది.",
+      roleGuest: "మీరు అతిథి — మీరు ఏమీ ఇవ్వనక్కర్లేదు.",
+      treating: "{host} ఇస్తున్న పార్టీ — మీరు ఏమీ ఇవ్వనక్కర్లేదు.",
+      treatingNoName: "హోస్ట్ ఇస్తున్న పార్టీ — మీరు ఏమీ ఇవ్వనక్కర్లేదు.",
+      potluck: "పాట్‌లక్ — అందరూ ఏదో ఒకటి తెస్తారు.",
+      bringingPotluck: "మీరు ఏం తెస్తారు?",
+      boardTitle: "అందరి వాటా", boardName: "పేరు", boardShare: "వాటా", boardPaid: "ఖర్చు",
+      boardHint: "ఈ లిస్ట్ మీకు (సహ నిర్వాహకులు), హోస్ట్‌కి మాత్రమే కనిపిస్తుంది.",
+      spendTitle: "నేను ఖర్చు చేసింది జోడించు",
+      spendIntro: "పార్టీ కోసం ఏదైనా కొన్నారా? ఇక్కడ జోడించండి. హోస్ట్ ఒప్పుకున్నాకే బిల్లులో చేరుతుంది.",
+      spendAmount: "మొత్తం (₹)", spendFor: "దేనికి", spendNote: "ఏం కొన్నారు? (ఐచ్ఛికం)",
+      catCommon: "అందరికీ (వేదిక, ఐస్, ప్లేట్లు)", catVeg: "వెజ్ ఆహారం", catNonveg: "నాన్-వెజ్ ఆహారం",
+      catSoft: "సాఫ్ట్ డ్రింక్స్", catHard: "హార్డ్ డ్రింక్స్",
+      spendSend: "హోస్ట్‌కి పంపు", spendNeedAmt: "₹1 నుండి మొత్తం రాయండి.",
+      spendSent: "పంపాం. హోస్ట్ చూసి చేరుస్తారు.", mySpends: "హోస్ట్ చూడాలిసినవి", remove: "తీసివేయి"
     }
   };
 
@@ -264,6 +327,8 @@
   if (location.hostname === "localhost" && params.get("db")) { DB = params.get("db"); DBQ = "?ns=" + (params.get("ns") || ""); }
   var lang = localStorage.getItem("kb_lang") || ((navigator.language || "").indexOf("te") === 0 ? "te" : "en");
   var meta = null, isParty = false, plan = null, guest = null;
+  // Role from the host (guests/{key}.role) and party type (meta.partyMode) decide what this page offers.
+  var role = "MEMBER", mode = "MANAGED", mySpends = null;
   var savedKey = "kb_answer_" + token + (gkey ? "_" + gkey : "");
 
   function t(k) { return T[lang][k] || T.en[k] || k; }
@@ -334,6 +399,12 @@
     chips("dateChips", "dateVote", dates.map(function (d) { return { value: d, label: prettyDate(d) }; }), "checkbox", s.dateVotes || []);
     chips("placeChips", "placeVote", places.map(function (p) { return { value: p, label: p }; }), "checkbox", s.placeVotes || []);
     Array.prototype.forEach.call(document.querySelectorAll(".party-only"), function (el) { el.hidden = !isParty; });
+    if (isParty && mode === "POTLUCK") $("bringBlock").querySelector("label").textContent = t("bringingPotluck");
+    chips("spendCats", "spendCat", [
+      { value: "COMMON", label: t("catCommon") }, { value: "VEG_FOOD", label: t("catVeg") },
+      { value: "NONVEG_FOOD", label: t("catNonveg") }, { value: "SOFT_DRINKS", label: t("catSoft") },
+      { value: "HARD_DRINKS", label: t("catHard") }], "radio", ["COMMON"]);
+    renderMySpends();
     $("dateVoteBlock").hidden = !isParty || dates.length === 0;
     $("placeVoteBlock").hidden = !isParty || places.length === 0;
     toggleJoinDependent();
@@ -391,7 +462,35 @@
       $("planUpdated").textContent = when ? t("planUpdated").replace("{t}", when) : "";
     }
 
-    var hasShare = guest && typeof guest.share === "number";
+    var splits = mode !== "GIVING";
+    var board = guest && guest.board ? arr2(guest.board) : [];
+    var note = "";
+    if (answered && isParty) {
+      if (!splits) note = meta.host ? t("treating").replace("{host}", meta.host) : t("treatingNoName");
+      else if (guestName && role === "GUEST") note = t("roleGuest");
+      else if (guestName && role === "COHOST" && board.length) note = t("roleCohost");
+      else if (mode === "POTLUCK") note = t("potluck");
+    }
+    $("roleCard").hidden = !note;
+    $("roleNote").textContent = note;
+
+    $("boardCard").hidden = !(answered && isParty && splits && role === "COHOST" && board.length);
+    if (!$("boardCard").hidden) {
+      var tb = $("boardRows"); tb.textContent = "";
+      board.forEach(function (b) {
+        if (!b || typeof b.name !== "string") return;
+        var tr = document.createElement("tr");
+        [b.name, rupees(b.share || 0), rupees(b.paid || 0)].forEach(function (v, i) {
+          var td = document.createElement("td"); td.textContent = v; if (i) td.className = "n"; tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    }
+
+    $("spendForm").hidden = !(answered && isParty && guestName && splits && role !== "GUEST");
+    if (!$("spendForm").hidden && mySpends === null) loadMySpends();
+
+    var hasShare = guest && typeof guest.share === "number" && splits && role !== "GUEST";
     $("shareCard").hidden = !(answered && isParty && hasShare);
     if ($("shareCard").hidden) return;
     $("shareAmt").textContent = rupees(guest.share);
@@ -446,6 +545,48 @@
     if (!list.children.length && !(guest.getBack > 0)) {
       var ok = document.createElement("div"); ok.className = "settled"; ok.textContent = t("settled"); list.appendChild(ok);
     }
+  }
+
+  function arr2(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === "object") return Object.keys(v).map(function (k) { return v[k]; });
+    return [];
+  }
+
+  // "Add what I spent": friends with a personal link (not guests) add spends; the host accepts them in the app.
+  function spendsUrl(id) {
+    return DB + "/publicInvites/" + encodeURIComponent(token) + "/spends/" + gkey + (id ? "/" + encodeURIComponent(id) : "") + ".json" + DBQ;
+  }
+  function loadMySpends() {
+    mySpends = [];
+    fetch(spendsUrl()).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+      mySpends = o && typeof o === "object" ? Object.keys(o).map(function (k) { var s = o[k] || {}; s.id = k; return s; })
+        .sort(function (a, b) { return (a.at || 0) - (b.at || 0); }) : [];
+      renderMySpends();
+    }).catch(function () { /* list is optional */ });
+  }
+  function catLabel(c) {
+    return t({ VEG_FOOD: "catVeg", NONVEG_FOOD: "catNonveg", SOFT_DRINKS: "catSoft", HARD_DRINKS: "catHard" }[c] || "catCommon");
+  }
+  function renderMySpends() {
+    var box = $("mySpends"); box.textContent = "";
+    if (!mySpends || !mySpends.length) return;
+    var h = document.createElement("div"); h.className = "meta"; h.style.marginTop = "14px"; h.textContent = t("mySpends");
+    box.appendChild(h);
+    mySpends.forEach(function (s) {
+      var row = document.createElement("div"); row.className = "spend";
+      var w = document.createElement("div"); w.className = "what";
+      w.textContent = rupees(s.amount) + " · " + catLabel(s.category) + (s.note ? " · " + s.note : "");
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn2"; b.textContent = t("remove");
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        fetch(spendsUrl(s.id), { method: "DELETE" }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          mySpends = mySpends.filter(function (x) { return x.id !== s.id; }); renderMySpends();
+        }).catch(function () { b.disabled = false; $("spendErr").textContent = t("sendFailed"); });
+      });
+      row.appendChild(w); row.appendChild(b); box.appendChild(row);
+    });
   }
 
   function toggleJoinDependent() {
@@ -521,6 +662,27 @@
     });
   });
 
+  $("spendForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("spendErr").textContent = ""; $("spendOk").hidden = true;
+    var amt = parseInt(($("spendAmt").value || "").replace(/[^0-9]/g, ""), 10);
+    if (!(amt >= 1 && amt <= 1000000)) { $("spendErr").textContent = t("spendNeedAmt"); $("spendAmt").focus(); return; }
+    var body = { amount: amt, category: picked("spendCat")[0] || "COMMON", at: { ".sv": "timestamp" } };
+    var n = $("spendNote").value.trim();
+    if (n) body.note = n.slice(0, 60);
+    var btn = $("spendBtn");
+    btn.disabled = true; btn.textContent = t("sending");
+    fetch(spendsUrl(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        $("spendAmt").value = ""; $("spendNote").value = "";
+        $("spendOk").textContent = t("spendSent"); $("spendOk").hidden = false;
+        loadMySpends();
+      })
+      .catch(function () { $("spendErr").textContent = t("sendFailed"); })
+      .then(function () { btn.disabled = false; btn.textContent = t("spendSend"); });
+  });
+
   render();
   if (!token) { $("loading").hidden = true; $("notFound").hidden = false; return; }
   var base = DB + "/publicInvites/" + encodeURIComponent(token);
@@ -538,6 +700,8 @@
       $("loading").hidden = true;
       if (!m || !m.title) { $("notFound").hidden = false; return; }
       meta = m; isParty = m.kind === "PARTY";
+      mode = /^(GIVING|POTLUCK|MANAGED)$/.test(m.partyMode || "") ? m.partyMode : "MANAGED";
+      role = guest && /^(COHOST|MEMBER|GUEST)$/.test(guest.role || "") ? guest.role : "MEMBER";
       $("eventCard").hidden = false;
       if (gkey && !(guest && guest.name)) blockedKind = "cancelled";
       else if (!gkey && m.closed === true) blockedKind = "closed";
