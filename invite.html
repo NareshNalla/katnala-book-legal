@@ -198,7 +198,8 @@
       payTo: "To {name}", payUpi: "Pay", copyUpi: "Copy UPI ID", copied: "Copied",
       noUpi: "Ask {name} for their UPI ID.",
       getBack: "You get back {a} from others.", settled: "All settled — you don't need to pay anyone.",
-      payHint: "Pay opens your own UPI app. Katnala Book never handles money."
+      payHint: "Pay opens your own UPI app. Katnala Book never handles money.",
+      noUpiApp: "No UPI app opened? Tap Copy UPI ID and pay {name} from any UPI app."
     },
     te: {
       brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
@@ -230,7 +231,8 @@
       payTo: "{name}కి", payUpi: "ఇవ్వండి", copyUpi: "UPI ID కాపీ", copied: "కాపీ అయింది",
       noUpi: "{name}ని UPI ID అడగండి.",
       getBack: "మిగతావాళ్ళ నుండి మీకు {a} రావాలి.", settled: "అంతా సరిపోయింది — మీరు ఎవరికీ ఇవ్వనక్కర్లేదు.",
-      payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. కట్నాల బుక్ డబ్బు తీసుకోదు."
+      payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. కట్నాల బుక్ డబ్బు తీసుకోదు.",
+      noUpiApp: "UPI యాప్ తెరుచుకోలేదా? UPI ID కాపీ నొక్కి, ఏ UPI యాప్ నుండైనా {name}కి ఇవ్వండి."
     }
   };
 
@@ -371,6 +373,24 @@
           if (navigator.clipboard) navigator.clipboard.writeText(upi).then(function () { c.textContent = t("copied"); });
         });
         row.appendChild(c); row.appendChild(a);
+        // upi:// does nothing visible when no UPI app is installed: if the page is still in
+        // front after a moment, point to the copy fallback instead of a silent dead button.
+        var miss = document.createElement("div"); miss.className = "hint"; miss.hidden = true;
+        miss.setAttribute("role", "status");
+        miss.textContent = t("noUpiApp").replace("{name}", p.to);
+        a.addEventListener("click", function () {
+          var left = false;
+          var onHide = function () { if (document.hidden) left = true; };
+          document.addEventListener("visibilitychange", onHide);
+          window.addEventListener("blur", onHide);
+          setTimeout(function () {
+            document.removeEventListener("visibilitychange", onHide);
+            window.removeEventListener("blur", onHide);
+            if (!left && !document.hidden) miss.hidden = false;
+          }, 2500);
+        });
+        list.appendChild(row); list.appendChild(miss);
+        return;
       } else {
         var h = document.createElement("div"); h.className = "hint"; h.textContent = t("noUpi").replace("{name}", p.to);
         who.appendChild(document.createElement("br")); who.appendChild(h);
