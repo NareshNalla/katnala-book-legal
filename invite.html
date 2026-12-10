@@ -45,6 +45,12 @@
     .chips input:checked + label { background: var(--maroon); border-color: var(--maroon); color: #fff; }
     .chips input:focus-visible + label { outline: 3px solid var(--saffron); }
     .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    /* "How many are coming?" Adults / Kids steppers (events). */
+    .count-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+    .count-row span.lbl { flex: 1; font-size: 15px; }
+    .count-row button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--maroon);
+      background: #fff; color: var(--maroon); font-size: 22px; font-weight: 700; cursor: pointer; }
+    .count-row output { min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; }
     button.primary { width: 100%; margin-top: 18px; min-height: 50px; border: 0; border-radius: 14px;
       background: var(--maroon); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
     button.primary:disabled { opacity: .5; }
@@ -166,6 +172,16 @@
       <div class="chips" role="radiogroup" aria-labelledby="joinQ" id="joinChips"></div>
     </div>
 
+    <div id="countBlock" hidden>
+      <label class="q" data-i18n="countQ"></label>
+      <div class="count-row"><span class="lbl" data-i18n="adults"></span>
+        <button type="button" data-step="adults:-1" data-i18n-aria="fewer">−</button><output id="adultsN">1</output>
+        <button type="button" data-step="adults:1" data-i18n-aria="more">+</button></div>
+      <div class="count-row"><span class="lbl" data-i18n="kids"></span>
+        <button type="button" data-step="kids:-1" data-i18n-aria="fewer">−</button><output id="kidsN">0</output>
+        <button type="button" data-step="kids:1" data-i18n-aria="more">+</button></div>
+    </div>
+
     <div id="dietBlock">
       <label class="q" id="dietQ" data-i18n="diet"></label>
       <div class="chips" role="radiogroup" aria-labelledby="dietQ" id="dietChips"></div>
@@ -228,6 +244,8 @@
       name: "Your name", joinParty: "Joining?", joinEvent: "Attending?",
       yes: "Yes", maybe: "Maybe", no: "Can't come",
       attendYes: "Yes, attending", attendNo: "Can't attend",
+      countQ: "How many of you are coming?", adults: "Adults", kids: "Kids", fewer: "Fewer", more: "More",
+      adultsN: "{n} adults", adult1: "1 adult", kidsN: "{n} kids", kid1: "1 kid",
       diet: "Food", veg: "Veg", nonveg: "Non-veg",
       drinks: "Drinks", none: "No drinks", soft: "Soft drinks", hard: "Hard drinks",
       wishes: "Favourite food & drinks (optional)", wishesHint: "e.g. chicken biryani, beer",
@@ -278,6 +296,8 @@
       name: "మీ పేరు", joinParty: "వస్తున్నారా?", joinEvent: "హాజరవుతారా?",
       yes: "వస్తాను", maybe: "చూద్దాం", no: "రాలేను",
       attendYes: "అవును, వస్తాను", attendNo: "రాలేను",
+      countQ: "మీతో ఎంత మంది వస్తున్నారు?", adults: "పెద్దలు", kids: "పిల్లలు", fewer: "తగ్గించు", more: "పెంచు",
+      adultsN: "{n} పెద్దలు", adult1: "1 పెద్దవారు", kidsN: "{n} పిల్లలు", kid1: "1 పిల్ల",
       diet: "భోజనం", veg: "శాకాహారం", nonveg: "మాంసాహారం",
       drinks: "డ్రింక్స్", none: "వద్దు", soft: "సాఫ్ట్ డ్రింక్స్", hard: "హార్డ్ డ్రింక్స్",
       wishes: "ఇష్టమైన భోజనం / డ్రింక్స్ (ఐచ్ఛికం)", wishesHint: "ఉదా: చికెన్ బిర్యానీ, బీర్",
@@ -369,6 +389,11 @@
   function render() {
     document.documentElement.lang = lang;
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    // Screen readers: "Fewer Adults" / "More Kids" on the − / + buttons.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (el) {
+      var row = el.parentNode.querySelector(".lbl");
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")) + " " + (row ? row.textContent : ""));
+    });
     $("langBtn").textContent = t("langBtn");
     $("langBtn").setAttribute("aria-label", lang === "te" ? "Switch to English" : "తెలుగులోకి మార్చండి");
     if (!meta) return;
@@ -388,6 +413,8 @@
 
     // Pre-select the visitor's previous answer (kept only in this browser).
     var s = savedAnswer() || {};
+    if (s.adults) { counts.adults = s.adults; counts.kids = s.kids || 0; }
+    showCounts();
     var prevJoin = s.joinStatus || (s.attending === false ? "NO" : "YES");
     chips("joinChips", "join", isParty
       ? [{ value: "YES", label: t("yes") }, { value: "MAYBE", label: t("maybe") }, { value: "NO", label: t("no") }]
@@ -589,9 +616,26 @@
     });
   }
 
+  // Adults / Kids for event invites (parties use one personal link per friend).
+  var counts = { adults: 1, kids: 0 };
+  function showCounts() { $("adultsN").textContent = counts.adults; $("kidsN").textContent = counts.kids; }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"), function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-step").split(":"), k = p[0];
+      counts[k] = Math.max(k === "adults" ? 1 : 0, Math.min(50, counts[k] + parseInt(p[1], 10)));
+      showCounts();
+    });
+  });
+  function peopleText(a, k) {
+    var s = a === 1 ? t("adult1") : t("adultsN").replace("{n}", a);
+    if (k > 0) s += ", " + (k === 1 ? t("kid1") : t("kidsN").replace("{n}", k));
+    return s;
+  }
+
   function toggleJoinDependent() {
     var no = picked("join")[0] === "NO";
     $("dietBlock").hidden = no;
+    $("countBlock").hidden = isParty || no;
     if (isParty) { $("drinksBlock").hidden = no; $("bringBlock").hidden = no; $("wishBlock").hidden = no; }
   }
 
@@ -605,6 +649,7 @@
     var join = saved.joinStatus || (saved.attending ? "YES" : "NO");
     var bits = [saved.name, isParty ? t(join === "YES" ? "yes" : join === "MAYBE" ? "maybe" : "no") : t(saved.attending ? "attendYes" : "attendNo")];
     if (join !== "NO") {
+      if (!isParty && saved.adults) bits.push(peopleText(saved.adults, saved.kids || 0));
       if (saved.mealType === "VEG") bits.push(t("veg")); else if (saved.mealType === "NONVEG") bits.push(t("nonveg"));
       if (isParty && saved.drinks) bits.push(t(saved.drinks.toLowerCase()));
     }
@@ -632,6 +677,7 @@
       mealType: join === "NO" ? "UNKNOWN" : (diet || "UNKNOWN"),
       at: { ".sv": "timestamp" }
     };
+    if (!isParty && join !== "NO") { body.adults = counts.adults; body.kids = counts.kids; }
     if (isParty) {
       body.joinStatus = join;
       if (diet) body.diet = diet;
