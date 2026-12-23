@@ -1,4 +1,4 @@
-# Play Console — Data safety draft (Katnala Book)
+# Play Console — Data safety draft (Gift Ledger, formerly Katnala Book)
 
 Use this when filling Data safety. Confirm against the live build before submit.
 
@@ -12,14 +12,16 @@ Use this when filling Data safety. Confirm against the live build before submit.
 | Photos (ledger pages) | Only when Scan is used | Gemini, to read the page | Optional | App functionality |
 | Financial info (gift cash amounts) | Yes | Firebase if sync on; Gemini when AI Chat is used | Yes for ledger | App functionality |
 | App activity | Notifications / language prefs | No | Optional | App functionality |
+| Crash logs / diagnostics | Yes (Firebase Crashlytics) | No (Google as service provider) | Collected automatically | Analytics: app stability |
+| Device or other IDs | Notification token (Firebase Cloud Messaging) | No | Optional | App functionality |
 
 Firebase and Gemini (reached through Firebase AI Logic) process this data for the app as service
-providers. Voice was removed from AI Chat, so no audio is collected. No ads in the free launch.
+providers. Voice was removed from AI Chat, so no audio is collected. The app is free: no ads, no in-app purchases.
 
 ## Security
 
 - Data encrypted in transit (HTTPS to Firebase / Gemini)
-- Users can request deletion (document email on Play listing)
+- Users can request deletion: https://nareshnalla.github.io/katnala-book-legal/delete-account.html
 
 ## Privacy policy URL
 
