@@ -4,57 +4,67 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>Katnala Book — Invite / ఆహ్వానం</title>
+  <title>Gift Ledger — Invite / ఆహ్వానం</title>
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='24' fill='%230F766E'/%3E%3Cg transform='translate(-11.4 -16.35) scale(1.1)'%3E%3Cpath d='M29,47C37,43.5 46,44 54,48.5L54,80C46,75.5 37,75 29,78.5Z' fill='%23FFFBF0'/%3E%3Cpath d='M79,47C71,43.5 62,44 54,48.5L54,80C62,75.5 71,75 79,78.5Z' fill='%23FFFBF0'/%3E%3Cpath d='M51.5,44H56.5V86L54,83L51.5,86Z' fill='%23F59E0B'/%3E%3Cpath d='M54,44C49,32 35,31 38,40C40,45 48,45.5 54,44ZM54,44C59,32 73,31 70,40C68,45 60,45.5 54,44Z' fill='%23F59E0B'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
+    /* Gift Ledger palette (same tokens as the app: BrandPrimary teal, BrandAccent marigold).
+       Never put marigold text on teal: text/icons on teal are white. */
     :root {
-      --maroon: #7a041d; --saffron: #ffb300; --ink: #1c1b1f; --muted: #6b7280;
-      --mint: #d1fae5; --mint-ink: #059669; --peach: #fff0d6; --line: rgba(122, 4, 29, .14);
-      --glass: rgba(255, 255, 255, .72);
+      --brand: #0f766e; --brand-dark: #134e4a; --accent: #fbbf24; --gold: #e9a23b;
+      --ink: #1c1b1f; --muted: #5f6b6a;
+      --mint: #d1fae5; --mint-ink: #047857; --peach: #fff4d6; --line: rgba(15, 118, 110, .16);
+      --glass: rgba(255, 255, 255, .74);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; color: var(--ink);
       font: 16px/1.45 system-ui, -apple-system, "Noto Sans Telugu", "Segoe UI", sans-serif;
       background:
-        radial-gradient(60% 40% at 10% 0%, rgba(255, 179, 0, .28), transparent 70%),
-        radial-gradient(50% 40% at 100% 20%, rgba(122, 4, 29, .16), transparent 70%),
-        radial-gradient(60% 50% at 50% 100%, rgba(5, 150, 105, .12), transparent 70%),
-        #fffaf3;
+        radial-gradient(55% 40% at 100% 0%, rgba(15, 118, 110, .22), transparent 70%),
+        radial-gradient(50% 45% at 0% 45%, rgba(251, 191, 36, .26), transparent 70%),
+        radial-gradient(60% 50% at 70% 100%, rgba(20, 184, 166, .16), transparent 70%),
+        #f7fbfa;
     }
     main { max-width: 520px; margin: 0 auto; padding: 16px 16px 48px; }
     header { display: flex; align-items: center; gap: 8px; padding: 8px 0 12px; }
-    header .brand { font-weight: 700; color: var(--maroon); flex: 1; }
-    .lang { border: 1px solid var(--line); background: var(--glass); color: var(--maroon);
+    header .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    header .brand svg { width: 40px; height: 40px; flex: none; border-radius: 11px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, .25); }
+    header .brand .names2 { display: flex; flex-direction: column; line-height: 1.15; }
+    header .brand b { color: var(--brand-dark); font-size: 17px; }
+    header .brand small { color: var(--brand); font-size: 12px; font-weight: 600; }
+    .lang { border: 1px solid var(--line); background: var(--glass); color: var(--brand);
       border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
     .card { background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, .8); border-radius: 20px; padding: 16px;
-      box-shadow: 0 8px 28px rgba(122, 4, 29, .08); margin-bottom: 12px; }
+      box-shadow: 0 8px 28px rgba(15, 118, 110, .10); margin-bottom: 12px; }
     h1 { font-size: 22px; margin: 0 0 4px; color: var(--ink); }
-    h2 { font-size: 16px; margin: 0 0 10px; color: var(--maroon); }
+    h2 { font-size: 16px; margin: 0 0 10px; color: var(--brand); }
     .meta { color: var(--muted); font-size: 14px; }
     label.q { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
     input[type=text] { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px;
-      border: 1.5px solid var(--maroon); background: rgba(255, 255, 255, .9); color: var(--ink); }
-    input[type=text]:focus { outline: 3px solid rgba(255, 179, 0, .45); }
-    input[readonly] { background: rgba(122, 4, 29, .05); border-color: var(--line); font-weight: 600; }
+      border: 1.5px solid var(--brand); background: rgba(255, 255, 255, .9); color: var(--ink); }
+    input[type=text]:focus { outline: 3px solid rgba(251, 191, 36, .55); }
+    input[readonly] { background: rgba(15, 118, 110, .06); border-color: var(--line); font-weight: 600; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chips input { position: absolute; opacity: 0; pointer-events: none; }
     .chips label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
       padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line);
       background: rgba(255, 255, 255, .85); cursor: pointer; font-size: 15px; }
-    .chips input:checked + label { background: var(--maroon); border-color: var(--maroon); color: #fff; }
-    .chips input:focus-visible + label { outline: 3px solid var(--saffron); }
+    .chips input:checked + label { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .chips input:focus-visible + label { outline: 3px solid var(--accent); }
     .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
     /* "How many are coming?" Adults / Kids steppers (events). */
     .count-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
     .count-row span.lbl { flex: 1; font-size: 15px; }
-    .count-row button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--maroon);
-      background: #fff; color: var(--maroon); font-size: 22px; font-weight: 700; cursor: pointer; }
+    .count-row button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--brand);
+      background: #fff; color: var(--brand); font-size: 22px; font-weight: 700; cursor: pointer; }
     .count-row output { min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; }
     button.primary { width: 100%; margin-top: 18px; min-height: 50px; border: 0; border-radius: 14px;
-      background: var(--maroon); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+      background: var(--brand); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
     button.primary:disabled { opacity: .5; }
-    button.link { background: none; border: 0; color: var(--maroon); font-weight: 600;
+    button.link { background: none; border: 0; color: var(--brand); font-weight: 600;
       font-size: 15px; padding: 10px 0; cursor: pointer; }
     .error { color: #b3261e; font-size: 14px; margin-top: 10px; }
     .done { background: var(--mint); color: var(--mint-ink); border-radius: 14px; padding: 12px 14px; font-weight: 600; }
@@ -66,16 +76,16 @@
     .big { font-size: 30px; font-weight: 800; color: var(--ink); margin: 2px 0 4px; }
     .pay { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 10px 0; }
     .pay .who { flex: 1; font-weight: 600; }
-    .pay .amt { color: var(--maroon); font-weight: 800; }
+    .pay .amt { color: var(--brand); font-weight: 800; }
     a.btn, button.btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
       padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; }
-    a.btn { background: var(--maroon); color: #fff; }
-    button.btn2 { background: transparent; color: var(--maroon); border: 1.5px solid var(--line); }
+    a.btn { background: var(--brand); color: #fff; }
+    button.btn2 { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
     .placebtns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     a.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px;
-      border: 1.5px solid var(--line); color: var(--maroon); font-weight: 700; font-size: 14px; text-decoration: none; }
+      border: 1.5px solid var(--line); color: var(--brand); font-weight: 700; font-size: 14px; text-decoration: none; }
     .settled { background: var(--mint); color: var(--mint-ink); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
-    .note { background: var(--peach); color: var(--maroon); border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+    .note { background: var(--peach); color: var(--brand); border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
     table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
     table.board th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 0; }
     table.board td { border-top: 1px solid var(--line); padding: 8px 0; }
@@ -83,13 +93,31 @@
     .spend { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
     .spend .what { flex: 1; }
     footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
-    footer a { color: var(--maroon); }
+    footer a { color: var(--brand); }
   </style>
 </head>
 <body>
 <main>
   <header>
-    <span class="brand" data-i18n="brand"></span>
+    <span class="brand">
+      <!-- Gift Ledger emblem: same geometry as the app's ic_ledger_emblem (open ledger + marigold bow). -->
+      <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="glTile" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0F766E" /><stop offset="1" stop-color="#134E4A" /></linearGradient></defs>
+        <rect width="96" height="96" rx="24" fill="url(#glTile)" />
+        <g transform="translate(-11.4 -16.35) scale(1.1)">
+          <path d="M26,50V82C36,78.5 46,79 54,83.5C62,79 72,78.5 82,82V50C72,48 62,49 54,52C46,49 36,48 26,50Z" fill="#E9A23B" />
+          <path d="M29,47C37,43.5 46,44 54,48.5L54,80C46,75.5 37,75 29,78.5Z" fill="#FFFBF0" />
+          <path d="M79,47C71,43.5 62,44 54,48.5L54,80C62,75.5 71,75 79,78.5Z" fill="#FFFBF0" />
+          <path d="M34,56C40,54.3 45,54.6 49,56.2M34,62C40,60.3 45,60.6 49,62.2M34,68C40,66.3 45,66.6 49,68.2M74,56C68,54.3 63,54.6 59,56.2M74,62C68,60.3 63,60.6 59,62.2M74,68C68,66.3 63,66.6 59,68.2" fill="none" stroke="rgba(15,118,110,.36)" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M51.5,44H56.5V86L54,83L51.5,86Z" fill="#F59E0B" />
+          <path d="M54,44C49,32 35,31 38,40C40,45 48,45.5 54,44ZM54,44C59,32 73,31 70,40C68,45 60,45.5 54,44Z" fill="#F59E0B" />
+          <path d="M54,44C50,36 42,35.5 43,40C44,42.5 49,43.5 54,44ZM54,44C58,36 66,35.5 65,40C64,42.5 59,43.5 54,44Z" fill="#D97706" />
+          <circle cx="54" cy="44" r="4" fill="#EA8A00" />
+        </g>
+      </svg>
+      <span class="names2"><b data-i18n="brand"></b><small data-i18n="tagline"></small></span>
+    </span>
     <button class="lang" id="langBtn" type="button"></button>
   </header>
 
@@ -228,10 +256,16 @@
 <script>
 (function () {
   "use strict";
-  var DB = "https://katnalabook-db-default-rtdb.firebaseio.com";
+  // Gift Ledger's database first; links made by the older Katnala Book app still live in the
+  // legacy database, so a token not found in the first is looked up in the second.
+  var DBS = [
+    "https://gift-ledger-92145-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "https://katnalabook-db-default-rtdb.firebaseio.com"
+  ];
+  var DB = DBS[0];
   var T = {
     en: {
-      brand: "Katnala Book", langBtn: "తెలుగు", loading: "Loading invite…",
+      brand: "Gift Ledger", tagline: "Every gift, remembered", langBtn: "తెలుగు", loading: "Loading invite…",
       notFoundTitle: "Invite not found",
       notFoundBody: "This link may be old or not shared yet. Ask the host to send it again.",
       closedTitle: "Invited friends only",
@@ -256,7 +290,7 @@
       needName: "Please enter your name.", sendFailed: "Could not send. Check your internet and try again.",
       thanks: "Thanks! Your answer reached the host.", change: "Change my answer",
       privacy: "The host sees your answer. For parties, others with this link also see your name if you're coming and what you'll bring. No phone number or payment is asked here.",
-      footer: "Made with Katnala Book", privacyLink: "Privacy",
+      footer: "Made with Gift Ledger", privacyLink: "Privacy",
       navigate: "📍 Navigate", openLink: "Open link",
       planTitle: "Party plan", going: "Coming ({n})", maybeMore: "{n} still deciding",
       bringTitle: "Who brings what", planUpdated: "Updated by the host: {t}", nobodyYet: "No one has said yes yet.",
@@ -264,7 +298,7 @@
       payTo: "To {name}", payUpi: "Pay", copyUpi: "Copy UPI ID", copied: "Copied",
       noUpi: "Ask {name} for their UPI ID.",
       getBack: "You get back {a} from others.", settled: "All settled — you don't need to pay anyone.",
-      payHint: "Pay opens your own UPI app. Katnala Book never handles money.",
+      payHint: "Pay opens your own UPI app. Gift Ledger never handles money.",
       noUpiApp: "No UPI app opened? Tap Copy UPI ID and pay {name} from any UPI app.",
       roleCohost: "You're a co-host — you can see everyone's share below.",
       roleGuest: "You're a guest — you don't need to pay anything.",
@@ -283,7 +317,7 @@
       spendSent: "Sent. The host will check it.", mySpends: "Waiting for the host", remove: "Remove"
     },
     te: {
-      brand: "కట్నాల బుక్", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
+      brand: "గిఫ్ట్ లెడ్జర్", tagline: "ప్రతి కానుక గుర్తుంటుంది", langBtn: "English", loading: "ఆహ్వానం లోడ్ అవుతోంది…",
       notFoundTitle: "ఆహ్వానం దొరకలేదు",
       notFoundBody: "ఈ లింక్ పాతది కావచ్చు లేదా ఇంకా షేర్ కాలేదు. హోస్ట్‌ని మళ్ళీ పంపమని అడగండి.",
       closedTitle: "ఆహ్వానించిన వాళ్ళకు మాత్రమే",
@@ -308,7 +342,7 @@
       needName: "దయచేసి మీ పేరు రాయండి.", sendFailed: "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
       thanks: "ధన్యవాదాలు! మీ సమాధానం హోస్ట్‌కి చేరింది.", change: "నా సమాధానం మార్చు",
       privacy: "మీ సమాధానం హోస్ట్‌కి కనిపిస్తుంది. పార్టీల్లో ఈ లింక్ ఉన్న మిగతావాళ్ళకు మీరు వస్తుంటే మీ పేరు, మీరు తెచ్చేది కనిపిస్తాయి. ఇక్కడ ఫోన్ నంబర్ లేదా డబ్బు అడగబడదు.",
-      footer: "కట్నాల బుక్‌తో తయారైంది", privacyLink: "గోప్యత",
+      footer: "గిఫ్ట్ లెడ్జర్‌తో తయారైంది", privacyLink: "గోప్యత",
       navigate: "📍 దారి చూపించు", openLink: "లింక్ తెరువు",
       planTitle: "పార్టీ ప్లాన్", going: "వస్తున్నవాళ్ళు ({n})", maybeMore: "{n} మంది ఇంకా చెప్పలేదు",
       bringTitle: "ఎవరు ఏం తెస్తున్నారు", planUpdated: "హోస్ట్ అప్‌డేట్ చేసింది: {t}", nobodyYet: "ఇంకా ఎవరూ వస్తామని చెప్పలేదు.",
@@ -316,7 +350,7 @@
       payTo: "{name}కి", payUpi: "ఇవ్వండి", copyUpi: "UPI ID కాపీ", copied: "కాపీ అయింది",
       noUpi: "{name}ని UPI ID అడగండి.",
       getBack: "మిగతావాళ్ళ నుండి మీకు {a} రావాలి.", settled: "అంతా సరిపోయింది — మీరు ఎవరికీ ఇవ్వనక్కర్లేదు.",
-      payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. కట్నాల బుక్ డబ్బు తీసుకోదు.",
+      payHint: "ఇవ్వండి నొక్కితే మీ UPI యాప్ తెరుచుకుంటుంది. గిఫ్ట్ లెడ్జర్ డబ్బు తీసుకోదు.",
       noUpiApp: "UPI యాప్ తెరుచుకోలేదా? UPI ID కాపీ నొక్కి, ఏ UPI యాప్ నుండైనా {name}కి ఇవ్వండి.",
       roleCohost: "మీరు సహ నిర్వాహకులు — అందరి వాటా కింద కనిపిస్తుంది.",
       roleGuest: "మీరు అతిథి — మీరు ఏమీ ఇవ్వనక్కర్లేదు.",
@@ -344,7 +378,7 @@
   var guestName = "", blockedKind = "";
   // Local testing only: point at the Firebase emulator (ignored on the real site).
   var DBQ = "";
-  if (location.hostname === "localhost" && params.get("db")) { DB = params.get("db"); DBQ = "?ns=" + (params.get("ns") || ""); }
+  if (location.hostname === "localhost" && params.get("db")) { DB = params.get("db"); DBS = [DB]; DBQ = "?ns=" + (params.get("ns") || ""); }
   var lang = localStorage.getItem("kb_lang") || ((navigator.language || "").indexOf("te") === 0 ? "te" : "en");
   var meta = null, isParty = false, plan = null, guest = null;
   // Role from the host (guests/{key}.role) and party type (meta.partyMode) decide what this page offers.
@@ -731,14 +765,29 @@
 
   render();
   if (!token) { $("loading").hidden = true; $("notFound").hidden = false; return; }
-  var base = DB + "/publicInvites/" + encodeURIComponent(token);
+  var base = "";
   function getJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
-  Promise.all([
-    getJson(base + "/meta.json" + DBQ),
-    gkey ? getJson(base + "/guests/" + gkey + ".json" + DBQ) : Promise.resolve(null),
-    // The plan is optional: missing (or older rules) must not break the answer form.
-    getJson(base + "/plan.json" + DBQ).catch(function () { return null; })
-  ])
+  // Pick the database that holds this invite; every later read/write (RSVP, spends) uses DB.
+  function findDb(i) {
+    if (i >= DBS.length) return Promise.resolve(null);
+    var b = DBS[i] + "/publicInvites/" + encodeURIComponent(token);
+    return getJson(b + "/meta.json" + DBQ)
+      .catch(function () { return null; })
+      .then(function (m) {
+        if (m && m.title) { DB = DBS[i]; base = b; return m; }
+        return findDb(i + 1);
+      });
+  }
+  findDb(0)
+    .then(function (m) {
+      if (!m) return [null, null, null];
+      return Promise.all([
+        m,
+        gkey ? getJson(base + "/guests/" + gkey + ".json" + DBQ) : Promise.resolve(null),
+        // The plan is optional: missing (or older rules) must not break the answer form.
+        getJson(base + "/plan.json" + DBQ).catch(function () { return null; })
+      ]);
+    })
     .then(function (res) {
       var m = res[0];
       guest = res[1];
