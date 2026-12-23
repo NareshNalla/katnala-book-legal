@@ -3,30 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Katnala Book — Account &amp; data deletion</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; line-height: 1.5; color: #222; }
-    h1 { color: #7a1f2b; }
-    h2 { margin-top: 1.6em; }
-    ol, ul { padding-left: 1.25rem; }
-    code { background: #f4f4f4; padding: 0.1em 0.35em; border-radius: 4px; }
-    a { color: #7a1f2b; }
-  </style>
+  <title>Gift Ledger — Account &amp; data deletion</title>
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="stylesheet" href="legal.css" />
 </head>
 <body>
-  <h1>Katnala Book / కట్నాల బుక్ — Delete account &amp; data</h1>
+<main>
+  <header class="brand">
+    <img src="emblem.svg" alt="" width="44" height="44" />
+    <div><b>Gift Ledger</b><small>గిఫ్ట్ లెడ్జర్ · Every gift, remembered</small></div>
+  </header>
+
+  <article class="card">
+  <h1>Delete account &amp; data</h1>
   <p><strong>Developer:</strong> Naresh Nalla<br />
-  <strong>App:</strong> Katnala Book (Google Play)</p>
-  <p>This page explains how to delete some or all of your Katnala Book data, with or without deleting your account.</p>
+  <strong>App:</strong> Gift Ledger / గిఫ్ట్ లెడ్జర్ on Google Play (formerly <em>Katnala Book</em>)</p>
+  <p>This page explains how to delete some or all of your Gift Ledger data, with or without deleting your account.</p>
 
   <h2>Delete some data without deleting your account</h2>
   <p>You can remove data while staying signed in:</p>
   <ol>
-    <li>Open <strong>Katnala Book</strong> and sign in.</li>
+    <li>Open <strong>Gift Ledger</strong> and sign in.</li>
     <li>Delete individual <strong>gifts</strong>, <strong>guests</strong>, <strong>events</strong>, or <strong>reminders</strong> using the in-app delete/edit controls on those screens.</li>
     <li>Optional photos attached to a gift are removed when you delete that gift.</li>
   </ol>
-  <p><strong>Deleted immediately in the app:</strong> the gift, guest, event, reminder, or photo you removed (and the synced Firebase copy of that item when sync is on).</p>
+  <p><strong>Deleted immediately:</strong> the gift, guest, event, reminder, or photo you removed (and the synced Firebase copy of that item when sync is on).</p>
   <p><strong>Kept:</strong> your account (username/mobile, PIN, security question), profile fields you did not change, and any other gifts/guests/events you did not delete.</p>
   <p>If you cannot delete something in the app, open a request:<br />
   <a href="https://github.com/NareshNalla/katnala-book-legal/issues/new?title=Data%20deletion%20request">Request data deletion (GitHub issue)</a><br />
@@ -38,32 +39,33 @@
       <a href="https://github.com/NareshNalla/katnala-book-legal/issues/new?title=Account%20deletion%20request">Request account deletion (GitHub issue)</a></li>
     <li>In the issue body, include:
       <ul>
-        <li>Your Katnala Book username or mobile number</li>
+        <li>Your Gift Ledger username or mobile number</li>
         <li>The name used in the app (if any)</li>
-        <li>The words <code>Please delete my Katnala Book account</code></li>
+        <li>The words <code>Please delete my Gift Ledger account</code></li>
       </ul>
     </li>
-    <li>On your phone, also clear app data or uninstall Katnala Book (Android Settings → Apps → Katnala Book → Storage → Clear data, or Uninstall). That removes local data on the device immediately.</li>
+    <li>On your phone, also clear app data or uninstall Gift Ledger (Android Settings → Apps → Gift Ledger → Storage → Clear data, or Uninstall). That removes local data on the device immediately.</li>
   </ol>
   <p>We aim to complete cloud-account deletion within <strong>30 days</strong> of a valid request. You will get a reply on the GitHub issue when it is done.</p>
 
   <h2>What we delete for a full account request</h2>
   <ul>
-    <li>Account credentials (username/mobile, PIN hash, security question/answer)</li>
+    <li>Account credentials (username/mobile, PIN hash, security question/answer) and the sign-in account</li>
     <li>Profile fields (name, address)</li>
     <li>Guests, gifts, events, reminders, and related notes/photos stored for your account</li>
-    <li>Synced copies in Firebase Realtime Database for that account (when sync was used)</li>
+    <li>Synced copies in Firebase for that account, and invite links you created with their guest answers</li>
   </ul>
 
   <h2>What we may keep (and for how long)</h2>
   <ul>
     <li><strong>Device-local data</strong> remains on a phone until you clear app data or uninstall — we cannot erase another person’s device remotely.</li>
     <li><strong>Deletion-request records</strong> (the GitHub issue and our reply) may be kept up to 12 months for proof that we handled your request.</li>
-    <li><strong>Backups / logs</strong> that are not tied to a live account, if any, are removed on the normal backup rotation (typically within 90 days).</li>
-    <li>Data Google Play, AdMob, or Gemini process under their own terms is governed by those services; we delete what we control in the Katnala Book account and our Firebase sync for that account.</li>
+    <li><strong>Crash reports</strong> in Firebase Crashlytics are not linked to your account and expire automatically (90 days).</li>
+    <li>Data Google Play, Firebase or Gemini process under their own terms is governed by those services; we delete what we control in your Gift Ledger account and its Firebase data.</li>
   </ul>
+  </article>
 
-  <h2>Privacy policy</h2>
-  <p><a href="https://nareshnalla.github.io/katnala-book-legal/privacy.html">Katnala Book Privacy Policy</a></p>
+  <footer>Gift Ledger · <a href="privacy.html">Privacy Policy</a></footer>
+</main>
 </body>
 </html>
